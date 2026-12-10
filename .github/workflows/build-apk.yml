@@ -48,6 +48,24 @@ jobs:
         run: |
           rm -rf "$HOME/.buildozer/android/platform/android-sdk"
 
+      - name: Install Android SDK 35
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK"
+
+          curl -L \
+            "https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip" \
+            -o "$RUNNER_TEMP/android-sdk.zip"
+
+          unzip -q "$RUNNER_TEMP/android-sdk.zip" -d "$SDK"
+
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+      
       - name: Build APK
         run: buildozer android debug
 
